@@ -33,6 +33,9 @@ export const Route = createFileRoute("/shop_/$slug")({
   },
   head: ({ loaderData }) => {
     const name = loaderData?.jersey.name ?? "Jersey";
+    // Built from the jersey record, not the raw URL param, and omitted on the
+    // not-found page so it never claims a canonical address.
+    const pageUrl = loaderData ? absoluteUrl(`/shop/${loaderData.jersey.slug}`) : null;
     return {
       meta: [
         { title: `${name} | Her Game, Her Voice` },
@@ -48,7 +51,9 @@ export const Route = createFileRoute("/shop_/$slug")({
         ...(loaderData?.jersey.image
           ? [{ property: "og:image", content: absoluteUrl(loaderData.jersey.image) }]
           : []),
+        ...(pageUrl ? [{ property: "og:url", content: pageUrl }] : []),
       ],
+      links: pageUrl ? [{ rel: "canonical", href: pageUrl }] : [],
     };
   },
   notFoundComponent: () => (
