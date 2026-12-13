@@ -1,51 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import process from "node:process";
+import { escapeHtml, htmlPage } from "@/lib/html-page.server";
 import {
+  clearOAuthStateCookie,
   exchangeCodeForTokens,
   getRedirectUri,
-  isAuthorizedAdmin,
+  verifyOAuthState,
 } from "@/lib/tiktok.server";
 
 /**
  * GET /api/tiktok/auth/callback?code=...&state=...
  *
- * TikTok redirects here after authorization. Exchanges the code for tokens and
- * renders a minimal page showing the refresh token to copy into your env as
- * TIKTOK_REFRESH_TOKEN. The `state` value carries the admin token for re-auth.
+ * TikTok redirects here after authorization. The `state` must match the
+ * HttpOnly cookie set by POST /api/tiktok/auth/start in this same browser;
+ * only then is the code exchanged and the refresh token shown, to copy into
+ * the server env as TIKTOK_REFRESH_TOKEN.
+ *
+ * Every value from the query string or TikTok's response is HTML-escaped.
  */
-/**
- * Escape a value for safe interpolation into HTML text or a quoted attribute.
- * Everything from the query string or TikTok's token response MUST pass
- * through this: this endpoint is public, so unescaped `error` /
- * `error_description` parameters would be a reflected XSS on the site's origin.
- */
-function escapeHtml(value: unknown): string {
-  return String(value ?? "").replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
-  );
-}
-
-/** `body` must already be escaped HTML; `title` is escaped here. */
-function htmlPage(title: string, body: string, status = 200): Response {
-  return new Response(
-    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>body{font-family:ui-sans-serif,system-ui,sans-serif;max-width:640px;margin:3rem auto;padding:0 1rem;color:#1f1f1f;line-height:1.5}code,pre{background:#f4f4f5;border-radius:8px}pre{padding:1rem;overflow:auto;white-space:pre-wrap;word-break:break-all}h1{font-size:1.4rem}.ok{color:#15803d}.err{color:#b91c1c}</style></head><body>${body}</body></html>`,
-    {
-      status,
-      headers: {
-        "Content-Type": "text/html; charset=utf-8",
-        // Defence in depth: these pages never need script, so forbid it outright.
-        "Content-Security-Policy":
-          "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-        // The success page displays a refresh token: never cache it or leak the URL.
-        "Cache-Control": "no-store",
-        "Referrer-Policy": "no-referrer",
-        "X-Content-Type-Options": "nosniff",
-      },
-    },
-  );
-}
-
 export const Route = createFileRoute("/api/tiktok/auth/callback")({
   server: {
     handlers: {
@@ -55,24 +27,32 @@ export const Route = createFileRoute("/api/tiktok/auth/callback")({
         const state = url.searchParams.get("state");
         const error = url.searchParams.get("error");
 
+        // Verify first: nothing below is reachable without the state cookie
+        // from /start, so this page cannot be driven by a crafted link.
+        if (!(await verifyOAuthState(request, state))) {
+          return htmlPage(
+            "Session expired",
+            `<h1 class="err">This TikTok connection attempt isn't valid</h1><p>It may have expired (10 minutes) or been started in another browser. <a href="/api/tiktok/auth/start">Start again</a>.</p>`,
+            { status: 403 },
+          );
+        }
+
+        // The state cookie is single-use: clear it on every response from here.
+        const clear = { "Set-Cookie": clearOAuthStateCookie() };
+
         if (error) {
           return htmlPage(
             "TikTok authorization failed",
             `<h1 class="err">Authorization failed</h1><p>TikTok returned: <code>${escapeHtml(error)}</code> — ${escapeHtml(url.searchParams.get("error_description"))}</p>`,
-            400,
+            { status: 400, headers: clear },
           );
-        }
-
-        // Re-verify admin via the round-tripped state value.
-        if (!isAuthorizedAdmin(state)) {
-          return new Response("Forbidden", { status: 403 });
         }
 
         if (!code) {
           return htmlPage(
             "Missing code",
             `<h1 class="err">Missing authorization code</h1><p>No <code>code</code> parameter was returned by TikTok.</p>`,
-            400,
+            { status: 400, headers: clear },
           );
         }
 
@@ -82,22 +62,21 @@ export const Route = createFileRoute("/api/tiktok/auth/callback")({
           return htmlPage(
             "Not configured",
             `<h1 class="err">Missing app credentials</h1><p>Set <code>TIKTOK_CLIENT_KEY</code> and <code>TIKTOK_CLIENT_SECRET</code>. See <code>TIKTOK_SETUP.md</code>.</p>`,
-            500,
+            { status: 500, headers: clear },
           );
         }
 
-        const redirectUri = getRedirectUri(request);
         const tokens = await exchangeCodeForTokens(
           { clientKey, clientSecret },
           code,
-          redirectUri,
+          getRedirectUri(request),
         );
 
         if (!tokens.refresh_token) {
           return htmlPage(
             "Token exchange failed",
             `<h1 class="err">Could not get a refresh token</h1><p>TikTok returned: <code>${escapeHtml(tokens.error ?? "unknown")}</code> — ${escapeHtml(tokens.error_description)}</p>`,
-            400,
+            { status: 400, headers: clear },
           );
         }
 
@@ -108,6 +87,7 @@ export const Route = createFileRoute("/api/tiktok/auth/callback")({
            <pre>${escapeHtml(tokens.refresh_token)}</pre>
            <p>Granted scopes: <code>${escapeHtml(tokens.scope ?? "(none reported)")}</code></p>
            <p>Once set, the Behind the Scenes page will pull the latest videos automatically. You can close this tab.</p>`,
+          { headers: clear },
         );
       },
     },

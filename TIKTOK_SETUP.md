@@ -100,8 +100,12 @@ Restart the app so it picks up the variables.
 1. In your browser, open:
 
    ```
-   https://YOUR-DOMAIN/api/tiktok/auth/start?key=YOUR_TIKTOK_ADMIN_TOKEN
+   https://YOUR-DOMAIN/api/tiktok/auth/start
    ```
+
+   and enter your `TIKTOK_ADMIN_TOKEN` in the form. (The token is sent in the
+   request body, never the URL, so it stays out of browser history and logs.
+   Finish the flow within 10 minutes, in the same browser.)
 
 2. Log in / confirm as @hghvpodcast and approve the requested permissions.
 3. TikTok redirects back and the page displays a **refresh token**.
@@ -133,8 +137,12 @@ newest videos, refreshed hourly.
 
 - **Path A feed stops working** — check that `LOVABLE_API_KEY` hasn't been
   rotated; re-copy both secrets from Lovable project settings and restart.
-- **403 at `/api/tiktok/auth/start`** (Path B) — `key` doesn't match
-  `TIKTOK_ADMIN_TOKEN`, or that var isn't set.
+- **"That admin token was not accepted"** at `/api/tiktok/auth/start`
+  (Path B) — the token doesn't match `TIKTOK_ADMIN_TOKEN`, or that var isn't
+  set.
+- **"This TikTok connection attempt isn't valid"** at the callback (Path B) —
+  more than 10 minutes passed, or the flow was started in a different browser
+  (the `state` is bound to a cookie). Start again from `/api/tiktok/auth/start`.
 - **`redirect_uri` mismatch from TikTok** (Path B) — the URI registered in the
   TikTok app must exactly equal `https://YOUR-DOMAIN/api/tiktok/auth/callback`.
 - **Feed empty but clips still show** — token refresh or `video.list` failed;

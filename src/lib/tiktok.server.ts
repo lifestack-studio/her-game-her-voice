@@ -69,17 +69,86 @@ export function getTikTokDirectConfig(): TikTokDirectConfig | null {
   return { clientKey, clientSecret, refreshToken };
 }
 
+// ---------------------------------------------------------------------------
+// OAuth onboarding auth
+//
+// The admin key is sent once, in a POST body (never a URL, where it would end
+// up in browser history, proxy logs and TikTok's logs). The OAuth `state` is a
+// fresh random value bound to the admin's browser by an HttpOnly cookie, which
+// the callback checks: that is the CSRF / login-CSRF protection.
+//
+// Web Crypto (globalThis.crypto) is used rather than node:crypto so this runs
+// unchanged on the Node server and on Workers-style runtimes.
+// ---------------------------------------------------------------------------
+
+export const TIKTOK_STATE_COOKIE = "tiktok_oauth_state";
+/** Scope the cookie to the two onboarding routes only. */
+const STATE_COOKIE_PATH = "/api/tiktok/auth";
+/** Time allowed to complete the TikTok consent screen. */
+const STATE_TTL_SECONDS = 600;
+
+async function sha256(value: string): Promise<Uint8Array> {
+  return new Uint8Array(
+    await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
+  );
+}
+
 /**
- * Gate for the one-time OAuth onboarding routes. Compares the provided key
- * against TIKTOK_ADMIN_TOKEN. Returns false if the admin token is unset, so
- * the connect flow is never publicly reachable by accident.
+ * Constant-time string equality. Hashing first makes both inputs a fixed
+ * 32 bytes, so neither content nor length leaks through timing.
  */
-export function isAuthorizedAdmin(providedKey: string | null): boolean {
+export async function timingSafeEqualStrings(a: string, b: string): Promise<boolean> {
+  const [ha, hb] = await Promise.all([sha256(a), sha256(b)]);
+  let diff = 0;
+  for (let i = 0; i < ha.length; i++) diff |= ha[i] ^ hb[i];
+  return diff === 0;
+}
+
+/**
+ * Gate for the one-time OAuth onboarding. Compares the provided key against
+ * TIKTOK_ADMIN_TOKEN in constant time. Returns false if the admin token is
+ * unset, so the connect flow is never publicly reachable by accident.
+ */
+export async function isAuthorizedAdmin(providedKey: string | null): Promise<boolean> {
   const adminToken = process.env.TIKTOK_ADMIN_TOKEN;
-  if (!adminToken) return false;
-  if (!providedKey) return false;
-  // Constant-time-ish compare (lengths may differ; that's acceptable here).
-  return providedKey === adminToken;
+  if (!adminToken || !providedKey) return false;
+  return timingSafeEqualStrings(providedKey, adminToken);
+}
+
+/** A fresh, unguessable OAuth state value (256 bits, hex). */
+export function createOAuthState(): string {
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Set-Cookie value binding `state` to this browser. SameSite=Lax still sends
+ * it on TikTok's redirect back, because that is a top-level GET navigation.
+ */
+export function oauthStateCookie(state: string): string {
+  return `${TIKTOK_STATE_COOKIE}=${state}; Path=${STATE_COOKIE_PATH}; Max-Age=${STATE_TTL_SECONDS}; HttpOnly; Secure; SameSite=Lax`;
+}
+
+/** Set-Cookie value that deletes the state cookie (it is single-use). */
+export function clearOAuthStateCookie(): string {
+  return `${TIKTOK_STATE_COOKIE}=; Path=${STATE_COOKIE_PATH}; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+}
+
+function readCookie(request: Request, name: string): string | null {
+  const header = request.headers.get("cookie");
+  if (!header) return null;
+  for (const part of header.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq !== -1 && part.slice(0, eq).trim() === name) return part.slice(eq + 1).trim();
+  }
+  return null;
+}
+
+/** True only if `state` from the callback matches this browser's cookie. */
+export async function verifyOAuthState(request: Request, state: string | null): Promise<boolean> {
+  const expected = readCookie(request, TIKTOK_STATE_COOKIE);
+  if (!expected || !state) return false;
+  return timingSafeEqualStrings(state, expected);
 }
 
 /** Build the absolute redirect URI from the incoming request's origin. */
