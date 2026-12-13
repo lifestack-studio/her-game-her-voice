@@ -1,11 +1,11 @@
 import type { ReactElement } from "react";
-import { Instagram, Linkedin, Music2 } from "lucide-react";
+import { Instagram, Linkedin, Music2, Youtube } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export const SPOTIFY_SHOW_URL = "https://open.spotify.com/show/3H4XRlV2oIFAS9u9Z5vvme";
 export const SPOTIFY_EMBED_URL =
   "https://open.spotify.com/embed/show/3H4XRlV2oIFAS9u9Z5vvme?utm_source=generator&theme=0";
-export const YOUTUBE_CHANNEL_URL = "https://youtube.com/@hergamehervoicepodcastuk";
+export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@hergamehervoicepodcastuk";
 export const YOUTUBE_UPLOADS_EMBED_URL =
   "https://www.youtube-nocookie.com/embed/videoseries?list=UUUV9ykWkSh80fc6FXFhmSWw";
 export const SHOP_URL = "https://HerGameHerVoice.shop";
@@ -36,6 +36,7 @@ export const SOCIAL_LINKS: {
   { label: "Instagram", href: "https://www.instagram.com/hghvpodcast", Icon: Instagram },
   { label: "LinkedIn", href: "https://www.linkedin.com/company/her-game-her-voice", Icon: Linkedin },
   { label: "TikTok", href: "https://www.tiktok.com/@hghvpodcast", Icon: TikTokIcon },
+  { label: "YouTube", href: YOUTUBE_CHANNEL_URL, Icon: Youtube },
 ];
 
 export const SPOTIFY_ICON = Music2;
