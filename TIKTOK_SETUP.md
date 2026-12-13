@@ -1,7 +1,18 @@
 # TikTok Integration
 
-The **Behind the Scenes** page pulls @hghvpodcast's latest TikTok videos from
-`GET /api/tiktok/latest`. The route can source videos in three ways:
+> **Current setup (since 2026-12-13): no API key needed.** The **Behind the
+> Scenes** page uses TikTok's official
+> [Creator Profile embed](https://developers.tiktok.com/doc/embed-creator-profiles/)
+> for @hghvpodcast (see `src/routes/behind-the-scenes.tsx`). TikTok serves the
+> card and its ~10 most recent videos directly; there is nothing to configure,
+> no token to refresh, and the TikTok password is never needed.
+>
+> The API-based paths below are **not used by the page** any more. They remain
+> in the codebase (`/api/tiktok/latest` and the `/api/tiktok/auth/*` onboarding
+> routes) only for a future custom-layout feed; with no `TIKTOK_*` variables set
+> they are inert. Ignore the rest of this document unless you want that.
+
+`GET /api/tiktok/latest` can source videos in three ways:
 
 1. **Lovable connector gateway (Path A)** — reuse the Lovable-managed TikTok
    connection on any server, including a self-hosted Docker box. Fastest; keeps

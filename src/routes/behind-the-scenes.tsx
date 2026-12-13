@@ -1,46 +1,34 @@
+import { useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { Film } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/page-hero";
-import { LazyIframe } from "@/components/lazy-iframe";
-import { apiUrl } from "@/lib/api-url";
 import { absoluteUrl } from "@/lib/site-url";
 
-/**
- * Fallback clips shown before the TikTok account is connected, or if the
- * TikTok API is temporarily unavailable. Newest first, full video URLs.
- */
-const FALLBACK_TIKTOK_URLS: string[] = [
-  "https://www.tiktok.com/@hghvpodcast/video/7617891931233848598",
-  "https://www.tiktok.com/@hghvpodcast/video/7617851906299350294",
-  "https://www.tiktok.com/@hghvpodcast/video/7617820371462524182",
-  "https://www.tiktok.com/@hghvpodcast/video/7617471982342343958",
-];
+const TIKTOK_HANDLE = "hghvpodcast";
+const TIKTOK_PROFILE_URL = `https://www.tiktok.com/@${TIKTOK_HANDLE}`;
+const TIKTOK_EMBED_SCRIPT = "https://www.tiktok.com/embed.js";
 
 /**
- * Extract the numeric TikTok video ID from a standard video URL, e.g.
- *   https://www.tiktok.com/@hghvpodcast/video/7311234567890123456
- * Returns null for links we can't parse (e.g. short vm.tiktok.com URLs).
+ * TikTok's official Creator Profile embed: a profile card with up to ten of
+ * the account's most recent videos, served and kept current by TikTok. No API
+ * key, developer app or login is involved.
+ * https://developers.tiktok.com/doc/embed-creator-profiles/
+ *
+ * embed.js replaces the <blockquote> below with TikTok's iframe. The inner
+ * content is the fallback shown until then, and permanently if the script is
+ * blocked (ad/tracker blockers often block TikTok), so it is a usable link.
  */
-function getTikTokId(url: string): string | null {
-  const match = url.match(/\/video\/(\d+)/);
-  return match ? match[1] : null;
-}
-
-interface LatestTikTokVideo {
-  id: string;
-  url: string;
-}
-
-const videosQueryOptions = queryOptions<LatestTikTokVideo[]>({
-  queryKey: ["tiktok", "latest"],
-  queryFn: async () => {
-    const res = await fetch(apiUrl("/api/tiktok/latest"));
-    if (!res.ok) throw new Error("Failed to load TikTok videos");
-    return (await res.json()) as LatestTikTokVideo[];
-  },
-});
+const CREATOR_EMBED_HTML = `
+<blockquote class="tiktok-embed" cite="${TIKTOK_PROFILE_URL}" data-unique-id="${TIKTOK_HANDLE}" data-embed-type="creator" style="max-width: 720px; min-width: 288px; margin: 0 auto;">
+  <section>
+    <a target="_blank" rel="noopener noreferrer" href="${TIKTOK_PROFILE_URL}?refer=creator_embed"
+       class="mx-auto flex max-w-md flex-col items-center gap-2 rounded-2xl bg-navy-gradient px-8 py-14 text-center text-white no-underline">
+      <span class="font-display text-sm font-semibold uppercase tracking-wide text-white/70">Behind the scenes on TikTok</span>
+      <span class="font-display text-2xl font-bold">@${TIKTOK_HANDLE}</span>
+      <span class="text-sm text-white/70">Watch our latest clips on TikTok &rarr;</span>
+    </a>
+  </section>
+</blockquote>`;
 
 export const Route = createFileRoute("/behind-the-scenes")({
   head: () => ({
@@ -60,11 +48,7 @@ export const Route = createFileRoute("/behind-the-scenes")({
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/behind-the-scenes") }],
   }),
-  loader: ({ context }) => {
-    context.queryClient.ensureQueryData(videosQueryOptions);
-  },
-  component: () => <BehindTheScenesPage />,
-  errorComponent: () => <BehindTheScenesPage />,
+  component: BehindTheScenesPage,
 });
 
 function BehindTheScenesPage() {
@@ -79,17 +63,17 @@ function BehindTheScenesPage() {
 
       <section className="bg-background py-20 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <VideoGrid />
+          <TikTokCreatorEmbed />
 
           <p className="mt-10 text-center text-sm text-muted-foreground">
             Follow{" "}
             <a
-              href="https://www.tiktok.com/@hghvpodcast"
+              href={TIKTOK_PROFILE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-secondary-foreground underline underline-offset-4"
             >
-              @hghvpodcast
+              @{TIKTOK_HANDLE}
             </a>{" "}
             on TikTok for everything in between.
           </p>
@@ -108,40 +92,21 @@ function BehindTheScenesPage() {
   );
 }
 
-function VideoGrid() {
-  const { data } = useSuspenseQuery(videosQueryOptions);
+function TikTokCreatorEmbed() {
+  useEffect(() => {
+    // embed.js scans the page for .tiktok-embed once, when it executes. After a
+    // client-side navigation it may already be loaded, so remove any previous
+    // copy and insert a fresh one to make it scan this page's blockquote.
+    document.querySelectorAll(`script[src="${TIKTOK_EMBED_SCRIPT}"]`).forEach((s) => s.remove());
+    const script = document.createElement("script");
+    script.src = TIKTOK_EMBED_SCRIPT;
+    script.async = true;
+    document.body.appendChild(script);
+    return () => script.remove();
+  }, []);
 
-  // Use live TikTok videos when available, otherwise the fallback list.
-  const source: { url: string; id: string | null }[] =
-    data.length > 0
-      ? data.map((v) => ({ url: v.url, id: v.id || getTikTokId(v.url) }))
-      : FALLBACK_TIKTOK_URLS.map((url) => ({ url, id: getTikTokId(url) }));
-
-  const videos = source.filter((v): v is { url: string; id: string } => v.id !== null);
-
-  if (videos.length === 0) {
-    return (
-      <div className="mx-auto flex max-w-md flex-col items-center justify-center gap-3 rounded-2xl bg-navy-gradient px-8 py-16 text-center text-white/70">
-        <Film className="size-9" aria-hidden="true" />
-        <span className="font-display text-sm font-semibold uppercase tracking-wide">Clips Coming Soon</span>
-        <p className="text-sm text-white/60">Fresh behind-the-scenes moments are on the way.</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-      {videos.map((video) => (
-        <article key={video.id} className="overflow-hidden rounded-2xl bg-card shadow-card">
-          <LazyIframe
-            src={`https://www.tiktok.com/embed/v2/${video.id}`}
-            title="TikTok video"
-            height="100%"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            className="aspect-[9/16] w-full"
-          />
-        </article>
-      ))}
-    </div>
-  );
+  // dangerouslySetInnerHTML keeps React out of this subtree: embed.js swaps
+  // the blockquote for an iframe, and React must not reconcile against that.
+  // The markup is a constant defined in this file (no user input).
+  return <div className="min-h-[480px]" dangerouslySetInnerHTML={{ __html: CREATOR_EMBED_HTML }} />;
 }
