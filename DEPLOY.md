@@ -131,6 +131,30 @@ shows the correct direct-import pattern.
 `.dockerignore` contains `**/*.asset.json`, so a stub that survives into a
 build will fail it loudly rather than silently shipping a 404.
 
+## Lockfile and patches after a Lovable sync
+
+Lovable installs with **bun**; the Docker build installs with **npm**. Two
+things therefore drift when Lovable changes a dependency:
+
+- **`package-lock.json` goes stale.** Lovable updates `package.json` and
+  `bun.lock` only, and `npm ci` then fails within seconds in CI. Regenerate it
+  inside the build image so platform-specific optional deps match:
+
+  ```bash
+  mkdir /tmp/lock && cp package.json package-lock.json /tmp/lock/
+  docker run --rm --platform linux/amd64 -v /tmp/lock:/app -w /app node:20-alpine \
+    npm install --package-lock-only --ignore-scripts
+  cp /tmp/lock/package-lock.json .
+  ```
+
+- **`patches/` may target an old version.** Patches are declared in
+  `package.json` `patchedDependencies` (applied by bun) and applied in Docker by
+  `scripts/apply-patches.sh`, which **fails the build** if a patch's version
+  isn't the one installed. Regenerate the patch against the new version, rename
+  the file to `<pkg>@<new-version>.patch` (`/` written as `%2F`) and update
+  `patchedDependencies`. The `@tanstack/router-generator` patch makes
+  route-tree writes idempotent; without it the build can hang in CI.
+
 ## Build notes
 
 - The Dockerfile builds with `NITRO_PRESET=node-server`, which emits a

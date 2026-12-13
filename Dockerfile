@@ -9,9 +9,11 @@ FROM node:20-alpine AS deps
 WORKDIR /app
 
 # Install build tools needed for some native deps (if any)
-RUN apk add --no-cache libc6-compat python3 make g++
+RUN apk add --no-cache libc6-compat python3 make g++ patch
 
 COPY package.json package-lock.json* pnpm-lock.yaml* yarn.lock* bun.lockb* ./
+COPY patches/ ./patches/
+COPY scripts/apply-patches.sh ./scripts/
 
 # Install with the lockfile available in your repo (npm/pnpm/yarn/bun)
 # Fallback to npm install if no lockfile is present.
@@ -20,6 +22,13 @@ RUN if [ -f package-lock.json ]; then npm ci; \
     elif [ -f yarn.lock ]; then npm install -g yarn && yarn install --frozen-lockfile; \
     elif [ -f bun.lockb ]; then npm install -g bun && bun install; \
     else npm install; fi
+
+# npm ignores package.json "patchedDependencies" (a bun feature), so apply the
+# patches explicitly. The router-generator patch makes route-tree writes
+# idempotent; without it, concurrent generators can hang the build in CI.
+# Fails loudly if a patch no longer matches the installed version.
+RUN sh scripts/apply-patches.sh patches \
+    && grep -q '__existing' node_modules/@tanstack/router-generator/dist/esm/generator.js
 
 # ------------------------------------------------------------------
 # Stage 2: build the app with Nitro node-server preset
