@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-// TODO: replace with your project URL once a project name or custom domain is set.
-const BASE_URL = "";
+// Sitemaps require absolute URLs (sitemaps.org protocol): a relative <loc>
+// such as "/about" is rejected by search engines.
+const BASE_URL = "https://hergamehervoice.co.uk";
 
 interface SitemapEntry {
   path: string;
