@@ -74,7 +74,7 @@ function ShopPage() {
                   <h3 className="font-display text-lg font-bold text-primary">{jersey.name}</h3>
                   <Button asChild variant="coral" size="sm">
                     <Link to="/shop/$slug" params={{ slug: jersey.slug }}>
-                      Buy Now
+                      Pre-Order Now
                     </Link>
                   </Button>
                 </div>
