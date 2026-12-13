@@ -62,7 +62,7 @@ export const Route = createFileRoute("/behind-the-scenes")({
   loader: ({ context }) => {
     context.queryClient.ensureQueryData(videosQueryOptions);
   },
-  component: BehindTheScenesPage,
+  component: () => <BehindTheScenesPage />,
   errorComponent: () => <BehindTheScenesPage />,
 });
 
