@@ -5,6 +5,9 @@ import type { LucideIcon } from "lucide-react";
 export const SPOTIFY_SHOW_URL = "https://open.spotify.com/show/3H4XRlV2oIFAS9u9Z5vvme";
 export const SPOTIFY_EMBED_URL =
   "https://open.spotify.com/embed/show/3H4XRlV2oIFAS9u9Z5vvme?utm_source=generator&theme=0";
+export const YOUTUBE_CHANNEL_URL = "https://youtube.com/@hergamehervoicepodcastuk";
+export const YOUTUBE_UPLOADS_EMBED_URL =
+  "https://www.youtube-nocookie.com/embed/videoseries?list=UUUV9ykWkSh80fc6FXFhmSWw";
 export const SHOP_URL = "https://HerGameHerVoice.shop";
 export const CONTACT_EMAIL = "hello@hergamehervoice.co.uk";
 

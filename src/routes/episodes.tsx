@@ -8,7 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { latestEpisodesQueryOptions, type Episode } from "@/lib/podcast";
-import { SPOTIFY_SHOW_URL } from "@/lib/site";
+import {
+  SPOTIFY_SHOW_URL,
+  YOUTUBE_CHANNEL_URL,
+  YOUTUBE_UPLOADS_EMBED_URL,
+} from "@/lib/site";
 
 
 export const Route = createFileRoute("/episodes")({
@@ -47,7 +51,7 @@ const platforms = [
   },
   {
     label: "YouTube",
-    href: "https://www.youtube.com/",
+    href: YOUTUBE_CHANNEL_URL,
     Icon: Youtube,
     className: "bg-[#FF0000] text-white hover:brightness-110",
   },
@@ -143,8 +147,8 @@ function EpisodesPage() {
           <div className="overflow-hidden rounded-2xl border border-border shadow-card">
             <AspectRatio ratio={16 / 9}>
               <iframe
-                src="https://www.youtube-nocookie.com/embed/xG4MmUr3b2M"
-                title="Featured episode on YouTube"
+                src={YOUTUBE_UPLOADS_EMBED_URL}
+                title="Latest episodes on YouTube"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 className="h-full w-full border-0"
@@ -153,7 +157,7 @@ function EpisodesPage() {
           </div>
           <div className="mt-6 text-center">
             <a
-              href="https://www.youtube.com/"
+              href={YOUTUBE_CHANNEL_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-[#FF0000] px-6 py-3 font-semibold text-white shadow-card transition hover:brightness-110"

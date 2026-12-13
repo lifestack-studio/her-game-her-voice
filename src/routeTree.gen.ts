@@ -9,44 +9,24 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ShopRouteImport } from './routes/shop'
-import { Route as EpisodesRouteImport } from './routes/episodes'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as BehindTheScenesRouteImport } from './routes/behind-the-scenes'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ShopSlugRouteImport } from './routes/shop_.$slug'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as BehindTheScenesRouteImport } from './routes/behind-the-scenes'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as EpisodesRouteImport } from './routes/episodes'
+import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ShopSuccessRouteImport } from './routes/shop.success'
-import { Route as ApiTiktokLatestRouteImport } from './routes/api/tiktok/latest'
+import { Route as ShopSlugRouteImport } from './routes/shop_.$slug'
 import { Route as ApiPodcastLatestRouteImport } from './routes/api/podcast/latest'
-import { Route as ApiTiktokAuthStartRouteImport } from './routes/api/tiktok/auth/start'
-import { Route as ApiTiktokAuthCallbackRouteImport } from './routes/api/tiktok/auth/callback'
+import { Route as ApiTiktokLatestRouteImport } from './routes/api/tiktok/latest'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe/webhook'
+import { Route as ApiTiktokAuthCallbackRouteImport } from './routes/api/tiktok/auth/callback'
+import { Route as ApiTiktokAuthStartRouteImport } from './routes/api/tiktok/auth/start'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShopRoute = ShopRouteImport.update({
-  id: '/shop',
-  path: '/shop',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EpisodesRoute = EpisodesRouteImport.update({
-  id: '/episodes',
-  path: '/episodes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BehindTheScenesRoute = BehindTheScenesRouteImport.update({
-  id: '/behind-the-scenes',
-  path: '/behind-the-scenes',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -54,14 +34,29 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const BehindTheScenesRoute = BehindTheScenesRouteImport.update({
+  id: '/behind-the-scenes',
+  path: '/behind-the-scenes',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopSlugRoute = ShopSlugRouteImport.update({
-  id: '/shop_/$slug',
-  path: '/shop/$slug',
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EpisodesRoute = EpisodesRouteImport.update({
+  id: '/episodes',
+  path: '/episodes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopSuccessRoute = ShopSuccessRouteImport.update({
@@ -69,9 +64,9 @@ const ShopSuccessRoute = ShopSuccessRouteImport.update({
   path: '/success',
   getParentRoute: () => ShopRoute,
 } as any)
-const ApiTiktokLatestRoute = ApiTiktokLatestRouteImport.update({
-  id: '/api/tiktok/latest',
-  path: '/api/tiktok/latest',
+const ShopSlugRoute = ShopSlugRouteImport.update({
+  id: '/shop_/$slug',
+  path: '/shop/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPodcastLatestRoute = ApiPodcastLatestRouteImport.update({
@@ -79,9 +74,14 @@ const ApiPodcastLatestRoute = ApiPodcastLatestRouteImport.update({
   path: '/api/podcast/latest',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiTiktokAuthStartRoute = ApiTiktokAuthStartRouteImport.update({
-  id: '/api/tiktok/auth/start',
-  path: '/api/tiktok/auth/start',
+const ApiTiktokLatestRoute = ApiTiktokLatestRouteImport.update({
+  id: '/api/tiktok/latest',
+  path: '/api/tiktok/latest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
+  id: '/api/public/stripe/webhook',
+  path: '/api/public/stripe/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTiktokAuthCallbackRoute = ApiTiktokAuthCallbackRouteImport.update({
@@ -89,9 +89,9 @@ const ApiTiktokAuthCallbackRoute = ApiTiktokAuthCallbackRouteImport.update({
   path: '/api/tiktok/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
-  id: '/api/public/stripe/webhook',
-  path: '/api/public/stripe/webhook',
+const ApiTiktokAuthStartRoute = ApiTiktokAuthStartRouteImport.update({
+  id: '/api/tiktok/auth/start',
+  path: '/api/tiktok/auth/start',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -213,39 +213,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shop': {
-      id: '/shop'
-      path: '/shop'
-      fullPath: '/shop'
-      preLoaderRoute: typeof ShopRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/episodes': {
-      id: '/episodes'
-      path: '/episodes'
-      fullPath: '/episodes'
-      preLoaderRoute: typeof EpisodesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/behind-the-scenes': {
-      id: '/behind-the-scenes'
-      path: '/behind-the-scenes'
-      fullPath: '/behind-the-scenes'
-      preLoaderRoute: typeof BehindTheScenesRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -255,18 +227,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/behind-the-scenes': {
+      id: '/behind-the-scenes'
+      path: '/behind-the-scenes'
+      fullPath: '/behind-the-scenes'
+      preLoaderRoute: typeof BehindTheScenesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop_/$slug': {
-      id: '/shop_/$slug'
-      path: '/shop/$slug'
-      fullPath: '/shop/$slug'
-      preLoaderRoute: typeof ShopSlugRouteImport
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/episodes': {
+      id: '/episodes'
+      path: '/episodes'
+      fullPath: '/episodes'
+      preLoaderRoute: typeof EpisodesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop/success': {
@@ -276,11 +269,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopSuccessRouteImport
       parentRoute: typeof ShopRoute
     }
-    '/api/tiktok/latest': {
-      id: '/api/tiktok/latest'
-      path: '/api/tiktok/latest'
-      fullPath: '/api/tiktok/latest'
-      preLoaderRoute: typeof ApiTiktokLatestRouteImport
+    '/shop_/$slug': {
+      id: '/shop_/$slug'
+      path: '/shop/$slug'
+      fullPath: '/shop/$slug'
+      preLoaderRoute: typeof ShopSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/podcast/latest': {
@@ -290,11 +283,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPodcastLatestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/tiktok/auth/start': {
-      id: '/api/tiktok/auth/start'
-      path: '/api/tiktok/auth/start'
-      fullPath: '/api/tiktok/auth/start'
-      preLoaderRoute: typeof ApiTiktokAuthStartRouteImport
+    '/api/tiktok/latest': {
+      id: '/api/tiktok/latest'
+      path: '/api/tiktok/latest'
+      fullPath: '/api/tiktok/latest'
+      preLoaderRoute: typeof ApiTiktokLatestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/stripe/webhook': {
+      id: '/api/public/stripe/webhook'
+      path: '/api/public/stripe/webhook'
+      fullPath: '/api/public/stripe/webhook'
+      preLoaderRoute: typeof ApiPublicStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/tiktok/auth/callback': {
@@ -304,11 +304,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTiktokAuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/stripe/webhook': {
-      id: '/api/public/stripe/webhook'
-      path: '/api/public/stripe/webhook'
-      fullPath: '/api/public/stripe/webhook'
-      preLoaderRoute: typeof ApiPublicStripeWebhookRouteImport
+    '/api/tiktok/auth/start': {
+      id: '/api/tiktok/auth/start'
+      path: '/api/tiktok/auth/start'
+      fullPath: '/api/tiktok/auth/start'
+      preLoaderRoute: typeof ApiTiktokAuthStartRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
