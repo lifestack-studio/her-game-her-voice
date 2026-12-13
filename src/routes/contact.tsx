@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { PageHero } from "@/components/page-hero";
 import { SOCIAL_LINKS, CONTACT_EMAIL } from "@/lib/site";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -40,9 +41,9 @@ export const Route = createFileRoute("/contact")({
         property: "og:description",
         content: "We’d love to hear from you — guests, sponsors, events and more.",
       },
-      { property: "og:url", content: "/contact" },
+      { property: "og:url", content: absoluteUrl("/contact") },
     ],
-    links: [{ rel: "canonical", href: "/contact" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/contact") }],
   }),
   component: ContactPage,
 });

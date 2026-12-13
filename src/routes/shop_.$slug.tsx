@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { absoluteUrl } from "@/lib/site-url";
 import {
   Select,
   SelectContent,
@@ -44,7 +45,9 @@ export const Route = createFileRoute("/shop_/$slug")({
           property: "og:description",
           content: `Customise and order the ${name}.`,
         },
-        { property: "og:image", content: loaderData?.jersey.image },
+        ...(loaderData?.jersey.image
+          ? [{ property: "og:image", content: absoluteUrl(loaderData.jersey.image) }]
+          : []),
       ],
     };
   },

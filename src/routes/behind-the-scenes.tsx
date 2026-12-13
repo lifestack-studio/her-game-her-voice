@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/page-hero";
 import { LazyIframe } from "@/components/lazy-iframe";
 import { apiUrl } from "@/lib/api-url";
+import { absoluteUrl } from "@/lib/site-url";
 
 /**
  * Fallback clips shown before the TikTok account is connected, or if the
@@ -55,9 +56,9 @@ export const Route = createFileRoute("/behind-the-scenes")({
         property: "og:description",
         content: "The moments between the moments — the latest behind-the-scenes TikTok clips.",
       },
-      { property: "og:url", content: "/behind-the-scenes" },
+      { property: "og:url", content: absoluteUrl("/behind-the-scenes") },
     ],
-    links: [{ rel: "canonical", href: "/behind-the-scenes" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/behind-the-scenes") }],
   }),
   loader: ({ context }) => {
     context.queryClient.ensureQueryData(videosQueryOptions);

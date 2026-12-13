@@ -9,6 +9,7 @@ import studioMic from "@/assets/studio-mic.jpg";
 import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/page-hero";
 import { PhotoGallery } from "@/components/photo-gallery";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -24,9 +25,9 @@ export const Route = createFileRoute("/about")({
         property: "og:description",
         content: "The story behind the mic — meet founder and host Emma Stigter.",
       },
-      { property: "og:url", content: "/about" },
+      { property: "og:url", content: absoluteUrl("/about") },
     ],
-    links: [{ rel: "canonical", href: "/about" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/about") }],
   }),
   component: AboutPage,
 });

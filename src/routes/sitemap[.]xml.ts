@@ -1,9 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-
-// Sitemaps require absolute URLs (sitemaps.org protocol): a relative <loc>
-// such as "/about" is rejected by search engines.
-const BASE_URL = "https://hergamehervoice.co.uk";
+import { absoluteUrl } from "@/lib/site-url";
 
 interface SitemapEntry {
   path: string;
@@ -28,7 +25,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         const urls = entries.map((e) =>
           [
             `  <url>`,
-            `    <loc>${BASE_URL}${e.path}</loc>`,
+            // Sitemaps require absolute URLs (sitemaps.org protocol).
+            `    <loc>${absoluteUrl(e.path)}</loc>`,
             e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
             e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
             e.priority ? `    <priority>${e.priority}</priority>` : null,

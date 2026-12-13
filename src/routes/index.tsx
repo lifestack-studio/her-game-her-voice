@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PresentedBy } from "@/components/presented-by";
 import { LazyIframe } from "@/components/lazy-iframe";
 import { SPOTIFY_SHOW_URL, SPOTIFY_EMBED_URL } from "@/lib/site";
+import { absoluteUrl } from "@/lib/site-url";
 
 
 export const Route = createFileRoute("/")({
@@ -26,9 +27,9 @@ export const Route = createFileRoute("/")({
         content:
           "Women changing the face of ice hockey, one story at a time. Hosted by Emma Stigter.",
       },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: absoluteUrl("/") },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/") }],
   }),
   component: HomePage,
 });

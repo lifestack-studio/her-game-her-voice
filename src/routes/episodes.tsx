@@ -13,6 +13,7 @@ import {
   YOUTUBE_CHANNEL_URL,
   YOUTUBE_UPLOADS_EMBED_URL,
 } from "@/lib/site";
+import { absoluteUrl } from "@/lib/site-url";
 
 
 export const Route = createFileRoute("/episodes")({
@@ -29,9 +30,9 @@ export const Route = createFileRoute("/episodes")({
         property: "og:description",
         content: "Every story deserves to be heard — stream the latest episodes and subscribe.",
       },
-      { property: "og:url", content: "/episodes" },
+      { property: "og:url", content: absoluteUrl("/episodes") },
     ],
-    links: [{ rel: "canonical", href: "/episodes" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/episodes") }],
   }),
   component: EpisodesPage,
 });

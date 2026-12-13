@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/page-hero";
+import { absoluteUrl } from "@/lib/site-url";
 
 import { JERSEYS } from "@/lib/jerseys";
 
@@ -18,9 +19,9 @@ export const Route = createFileRoute("/shop")({
         property: "og:description",
         content: "Rep the game — limited edition jerseys and merch.",
       },
-      { property: "og:url", content: "/shop" },
+      { property: "og:url", content: absoluteUrl("/shop") },
     ],
-    links: [{ rel: "canonical", href: "/shop" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/shop") }],
   }),
   component: ShopPage,
 });
